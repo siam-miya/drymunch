@@ -1,0 +1,214 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import { toast } from "react-toastify";
+
+const CartItemsList = ({ items = [], onUpdateQuantity, onRemoveItem }) => {
+  const handleRemove = (item) => {
+    onRemoveItem?.(item.lineKey);
+    toast.info(`${item.title} (${item.weight}) removed from cart`);
+  };
+
+  const handleSaveForLater = (item) => {
+    onRemoveItem?.(item.lineKey);
+    toast.success(`${item.title} saved for later`);
+  };
+
+  return (
+    <div className="bg-white rounded-2xl sm:rounded-[20px] border border-[#ECE8DF] p-3.5 sm:p-6 shadow-2xs font-jakarta">
+      {/* Column Headers (Desktop) */}
+      <div className="hidden md:grid md:grid-cols-12 gap-3 pb-3 border-b border-[#F2EFE7] text-[9.5px] font-bold uppercase tracking-[0.1em] text-[#7A7E78]">
+        <div className="col-span-6">HARVEST SELECTION</div>
+        <div className="col-span-2 text-center">UNIT PRICE</div>
+        <div className="col-span-2 text-center">QUANTITY</div>
+        <div className="col-span-2 text-right">SUBTOTAL</div>
+      </div>
+
+      {/* Items */}
+      <div className="divide-y divide-[#F2EFE7]">
+        {items.map((item) => {
+          const unitPrice = Number(item.unitPrice || 0);
+          const qty = Number(item.quantity || 1);
+          const lineSubtotal = unitPrice * qty;
+          const perGram =
+            item.perGramText || `৳${(unitPrice / 250).toFixed(2)}/g`;
+
+          return (
+            <div
+              key={item.lineKey}
+              className="py-3.5 sm:py-4 first:pt-1 md:first:pt-4 last:pb-1 grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-center"
+            >
+              {/* Product Info + Badge + Actions */}
+              <div className="md:col-span-6 flex items-start gap-3 min-w-0">
+                <Link
+                  href={`/category/product/${item.id}`}
+                  className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl bg-[#F5F3EE] border border-[#EAE6DC] overflow-hidden shrink-0 flex items-center justify-center"
+                >
+                  {item.image ? (
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-xs font-extrabold text-[#122911]">
+                      {item.weight}
+                    </span>
+                  )}
+
+                  {item.cornerTag && (
+                    <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-[#122911]/90 text-white text-[7.5px] sm:text-[8px] font-bold uppercase">
+                      {item.cornerTag}
+                    </span>
+                  )}
+                </Link>
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <Link
+                      href={`/category/product/${item.id}`}
+                      className="block font-playfair md:font-playfair text-sm sm:text-[17px] font-bold text-[#122911] hover:text-[#2E7D32] leading-snug line-clamp-2 md:line-clamp-1"
+                    >
+                      {item.title}
+                    </Link>
+
+                    <button
+                      type="button"
+                      onClick={() => handleRemove(item)}
+                      aria-label={`Remove ${item.title}`}
+                      className="md:hidden text-[#8A8F87] hover:text-[#B91C1C] text-xs font-bold px-1 shrink-0 cursor-pointer"
+                    >
+                      ✕
+                    </button>
+                  </div>
+
+                  <p className="text-[10.5px] text-[#6A6F68] mt-0.5 truncate">
+                    {item.weight} •{" "}
+                    <span className="text-[#2E7D32] font-semibold">
+                      {item.highlightPill || "98% Bioactive Lock"}
+                    </span>
+                  </p>
+
+                  <p className="md:hidden text-[10.5px] text-[#5C635A] mt-1">
+                    Unit:{" "}
+                    <strong className="text-[#122911]">
+                      ৳{unitPrice.toLocaleString()}
+                    </strong>{" "}
+                    <span className="text-[#8B5E2B] font-semibold">
+                      ({perGram})
+                    </span>
+                  </p>
+
+                  <div className="hidden md:flex items-center gap-3 mt-2 text-[10px]">
+                    <button
+                      type="button"
+                      onClick={() => handleRemove(item)}
+                      className="font-semibold text-[#5C635A] hover:text-[#B91C1C] inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <span>🗑</span>
+                      <span>Remove</span>
+                    </button>
+                    <span className="text-[#D4CFC3]">•</span>
+                    <button
+                      type="button"
+                      onClick={() => handleSaveForLater(item)}
+                      className="font-semibold text-[#5C635A] hover:text-[#122911] inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <span>♡</span>
+                      <span>Save for Later</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Mobile Bottom Row: Stepper + Save + Subtotal (< md) */}
+              <div className="flex md:hidden items-center justify-between gap-2 pt-0.5">
+                <div className="flex items-center gap-2.5">
+                  <div className="inline-flex items-center border border-[#E2DDD2] rounded-lg bg-[#FAF9F5] h-7 px-1">
+                    <button
+                      type="button"
+                      onClick={() => onUpdateQuantity?.(item.lineKey, qty - 1)}
+                      aria-label="Decrease quantity"
+                      className="px-2 text-xs font-bold text-[#122911] cursor-pointer"
+                    >
+                      −
+                    </button>
+                    <span className="px-2 text-xs font-bold text-[#122911]">
+                      {qty}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onUpdateQuantity?.(item.lineKey, qty + 1)}
+                      aria-label="Increase quantity"
+                      className="px-2 text-xs font-bold text-[#122911] cursor-pointer"
+                    >
+                      +
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleSaveForLater(item)}
+                    className="text-[10px] font-semibold text-[#5C635A] hover:text-[#122911] cursor-pointer"
+                  >
+                    ♡ Save
+                  </button>
+                </div>
+
+                <div className="text-right leading-tight">
+                  <p className="text-[9px] text-[#7A7E78]">Subtotal</p>
+                  <p className="text-sm font-extrabold text-[#122911]">
+                    ৳{lineSubtotal.toLocaleString()}
+                  </p>
+                </div>
+              </div>
+
+              {/* Desktop Unit Price */}
+              <div className="hidden md:block md:col-span-2 md:text-center">
+                <p className="text-xs sm:text-sm font-extrabold text-[#122911]">
+                  ৳{unitPrice.toLocaleString()}
+                </p>
+                <p className="text-[9.5px] text-[#858A82]">{perGram}</p>
+              </div>
+
+              {/* Desktop Quantity Stepper */}
+              <div className="hidden md:flex md:col-span-2 items-center justify-center">
+                <div className="inline-flex items-center border border-[#E2DDD2] rounded-xl bg-[#FAF9F5] h-8 px-1">
+                  <button
+                    type="button"
+                    onClick={() => onUpdateQuantity?.(item.lineKey, qty - 1)}
+                    aria-label="Decrease quantity"
+                    className="px-2 text-xs font-bold text-[#122911] cursor-pointer"
+                  >
+                    −
+                  </button>
+                  <span className="px-2 text-xs font-bold text-[#122911]">
+                    {qty}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onUpdateQuantity?.(item.lineKey, qty + 1)}
+                    aria-label="Increase quantity"
+                    className="px-2 text-xs font-bold text-[#122911] cursor-pointer"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              {/* Desktop Line Subtotal */}
+              <div className="hidden md:block md:col-span-2 md:text-right">
+                <p className="text-sm sm:text-base font-extrabold text-[#122911]">
+                  ৳{lineSubtotal.toLocaleString()}
+                </p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+export default CartItemsList;
