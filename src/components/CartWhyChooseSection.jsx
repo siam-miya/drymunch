@@ -1,142 +1,162 @@
 import React from "react";
-import Link from "next/link";
 
-const whyChooseCards = [
+const desktopCards = [
   {
-    id: "zero-sugar",
-    icon: (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="w-4 h-4 text-[#2E7D32]"
-        aria-hidden="true"
-      >
-        <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
-        <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
-        <line x1="3" y1="3" x2="21" y2="21" />
-      </svg>
-    ),
-    iconBg: "bg-[#EEF5EE] border-[#DCEAD9]",
+    id: "sugar",
+    icon: "🚫",
+    iconBg: "bg-[#EEF5EE] text-[#1D4722]",
     title: "0% Added Sugar & Zero Sulfites",
     description:
       "Unlike conventional candied dried fruits, our harvest contains 0% white sugar, artificial syrups, sulfur dioxide, or synthetic preservatives. Every bite is 100% pure fruit.",
-    ctaLabel: "Clean Nutrition Label",
-    ctaHref: "/category/product/rajshahi-amrapali-mango#nutrition-facts",
+    cta: "Clean Nutrition Label →",
   },
   {
-    id: "vitamin-retention",
-    icon: (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="w-4 h-4 text-[#8B5E2B]"
-        aria-hidden="true"
-      >
-        <path d="M9 3h6" />
-        <path d="M10 3v6.5L5.2 18.2A2 2 0 0 0 7 21h10a2 2 0 0 0 1.8-2.8L14 9.5V3" />
-      </svg>
-    ),
-    iconBg: "bg-[#FDF6E7] border-[#F2E4C4]",
+    id: "vitamin",
+    icon: "⚗️",
+    iconBg: "bg-[#FDF3E3] text-[#8B5E2B]",
     title: "98% Vitamin Retention",
     description:
       "Traditional sun or heat dehydrators destroy sensitive Vitamin C and enzymes. Our low-temp Vacuum Microwave Dryer removes water molecules in seconds while preserving heat-sensitive micronutrients.",
   },
   {
-    id: "fair-trade",
-    icon: (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="w-4 h-4 text-[#2E7D32]"
-        aria-hidden="true"
-      >
-        <path d="M11 17a2 2 0 0 1-2.83 0l-3.17-3.17a2 2 0 0 1 0-2.83L8.5 7.5a2 2 0 0 1 2.83 0L12 8.17" />
-        <path d="m14.5 10.5 3.5 3.5a2 2 0 0 1 0 2.83l-1.17 1.17a2 2 0 0 1-2.83 0L11 15" />
-        <path d="m8 12 4-4" />
-        <path d="m12 16 4-4" />
-      </svg>
-    ),
-    iconBg: "bg-[#EEF5EE] border-[#DCEAD9]",
+    id: "fairtrade",
+    icon: "🤝",
+    iconBg: "bg-[#EEF5EE] text-[#1D4722]",
     title: "Fair Trade Bangladeshi Harvest",
     description:
       "Direct orchard procurement provides our partner farming cooperatives in Rajshahi, Panchagarh, and Srimangal with guaranteed fair market prices, eliminating extortionate intermediary cartels.",
   },
 ];
 
+const mobileCards = [
+  {
+    id: "chemicals",
+    icon: "🚫",
+    bg: "bg-[#EEF5EE] text-[#1D4722]",
+    title: "Zero Chemicals",
+    description: "No preservatives, sulfur, or added cane sugar.",
+  },
+  {
+    id: "potency",
+    icon: "🏅",
+    bg: "bg-[#FDF1DC] text-[#8B5E2B]",
+    title: "Bioactive Potency",
+    description: "Preserves over 98% natural vitamins and fiber.",
+  },
+  {
+    id: "transit",
+    icon: "🚚",
+    bg: "bg-[#EEF5EE] text-[#1D4722]",
+    title: "Gentle Transit",
+    description: "Airtight food-grade cartons delivered direct.",
+  },
+  {
+    id: "support",
+    icon: "🎧",
+    bg: "bg-[#FDF1DC] text-[#8B5E2B]",
+    title: "Direct Support",
+    description: "Bangla & English instant phone resolution.",
+  },
+];
+
 const CartWhyChooseSection = () => {
   return (
-    <div className="mt-10 sm:mt-16 pt-2 sm:pt-4 font-jakarta">
-      {/* Centered Header */}
-      <div className="max-w-xl mx-auto text-center mb-6 sm:mb-10">
-        <p className="text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#8B5E2B] mb-2">
-          PURITY BEYOND STANDARDS
-        </p>
-        <h2 className="font-playfair text-2xl sm:text-[38px] font-bold text-[#122911] leading-[1.15] tracking-tight mb-2.5 sm:mb-3">
-          Why Discerning Families Choose
-          <span className="block">Shuddho</span>
-        </h2>
-        <p className="text-[11px] sm:text-xs text-[#6A6F68] leading-[1.6]">
-          We bridge direct harvest orchards with groundbreaking sub-ambient
-          dehydration science, delivering real superfoods without chemical
-          compromises.
-        </p>
+    <div className="font-jakarta">
+      {/* DESKTOP VIEW (matches 1st image) */}
+      <div className="hidden lg:block mt-14 pt-12 border-t border-[#EFECE6]">
+        <div className="text-center max-w-2xl mx-auto mb-9">
+          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#8B5E2B] mb-2">
+            PURITY BEYOND STANDARDS
+          </p>
+          <h2 className="font-playfair text-[32px] font-bold text-[#122911] leading-tight">
+            Why Discerning Families Choose
+            <br />
+            Shuddho
+          </h2>
+          <p className="text-xs text-[#6A6F68] leading-relaxed mt-3">
+            We bridge direct harvest orchards with groundbreaking sub-ambient
+            dehydration science, delivering real superfoods without chemical
+            compromises.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-3 gap-5">
+          {desktopCards.map((card) => (
+            <div
+              key={card.id}
+              className="bg-white rounded-[20px] border border-[#ECE8DF] p-6 shadow-2xs flex flex-col justify-between"
+            >
+              <div>
+                <div
+                  className={`w-10 h-10 rounded-xl flex items-center justify-center text-base mb-4 ${card.iconBg}`}
+                >
+                  {card.icon}
+                </div>
+                <h3 className="font-playfair text-[17px] font-bold text-[#122911] leading-snug mb-2">
+                  {card.title}
+                </h3>
+                <p className="text-[11.5px] text-[#6A6F68] leading-[1.65]">
+                  {card.description}
+                </p>
+              </div>
+
+              {card.cta && (
+                <p className="text-[11px] font-bold text-[#8B5E2B] mt-4">
+                  {card.cta}
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
       </div>
 
-      {/* 3-Column Feature Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-5">
-        {whyChooseCards.map((card, idx) => (
-          <article
-            key={card.id}
-            className={`bg-white rounded-2xl sm:rounded-[20px] border border-[#ECE8DF] p-4 sm:p-7 flex flex-col justify-between shadow-2xs ${
-              idx === whyChooseCards.length - 1
-                ? "sm:col-span-2 md:col-span-1"
-                : ""
-            }`}
-          >
-            <div>
+      {/* MOBILE VIEW (matches 3rd image) */}
+      <div className="lg:hidden space-y-3.5">
+        <h2 className="font-playfair text-lg font-bold text-[#122911] pt-1">
+          Why Families Trust Shuddho
+        </h2>
+
+        <div className="grid grid-cols-2 gap-2.5">
+          {mobileCards.map((card) => (
+            <div
+              key={card.id}
+              className="bg-white rounded-2xl border border-[#ECE8DF] p-3 shadow-2xs"
+            >
               <div
-                className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl border flex items-center justify-center mb-3.5 sm:mb-5 ${card.iconBg}`}
+                className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs mb-2 ${card.bg}`}
               >
                 {card.icon}
               </div>
-
-              <h3 className="font-playfair text-base sm:text-[19px] font-bold text-[#122911] leading-snug mb-2 sm:mb-3">
+              <h3 className="text-xs font-bold text-[#122911] leading-snug">
                 {card.title}
               </h3>
-
-              <p className="text-[11px] sm:text-[11.5px] text-[#5C635A] leading-[1.62] sm:leading-[1.68]">
+              <p className="text-[9.5px] text-[#6A6F68] leading-[1.45] mt-0.5">
                 {card.description}
               </p>
             </div>
+          ))}
+        </div>
 
-            {card.ctaLabel && card.ctaHref && (
-              <div className="mt-4 sm:mt-5 pt-1">
-                <Link
-                  href={card.ctaHref}
-                  className="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#122911] hover:text-[#2E7D32] underline underline-offset-4 transition-colors"
-                >
-                  <span>{card.ctaLabel}</span>
-                  <span aria-hidden="true">→</span>
-                </Link>
-              </div>
-            )}
-          </article>
-        ))}
+        {/* Mobile SSL + Payment Badges */}
+        <div className="bg-white rounded-2xl border border-[#ECE8DF] p-3 space-y-2 shadow-2xs">
+          <p className="text-[9.5px] font-semibold text-[#5C635A] text-center">
+            🔒 256-Bit SSL Encrypted &amp; Trusted Farmers Alliance
+          </p>
+          <div className="grid grid-cols-4 gap-1.5 text-[9px] font-bold text-center">
+            <span className="px-2 py-1 rounded bg-[#FCE7F3] text-[#DB2777]">
+              bKash
+            </span>
+            <span className="px-2 py-1 rounded bg-[#FFEDD5] text-[#EA580C]">
+              Nagad
+            </span>
+            <span className="px-2 py-1 rounded bg-[#F3E8FF] text-[#7E22CE]">
+              Rocket
+            </span>
+            <span className="px-2 py-1 rounded bg-[#F3F2EE] text-[#122911]">
+              COD
+            </span>
+          </div>
+        </div>
       </div>
     </div>
   );

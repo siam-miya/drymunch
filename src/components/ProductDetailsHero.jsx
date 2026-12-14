@@ -1,8 +1,37 @@
-
 "use client";
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
+import productDetailsIcon1 from "@/asset/icon/productDetails-1.png";
+import productDetailsIcon2 from "@/asset/icon/productDetials-2.png";
+import productDetailsIcon3 from "@/asset/icon/productDetails-3.png";
+import deliveryIcon1 from "@/asset/icon/delivery.png";
+import deliveryIcon2 from "@/asset/icon/delivery-2.png";
+import deliveryIcon3 from "@/asset/icon/delivery-3.png";
+
+const defaultGuaranteeBadges = [
+  {
+    id: "sugar",
+    icon: productDetailsIcon1,
+    title: "0% Added Sugar",
+    subtitle: "Natural Fructose",
+    desktopSubtitle: "Pure fruit sweetness",
+  },
+  {
+    id: "preservatives",
+    icon: productDetailsIcon2,
+    title: "Zero Preservatives",
+    subtitle: "No Sulphur Dioxide",
+    desktopSubtitle: "No sulfur dioxide or additives",
+  },
+  {
+    id: "freshness",
+    icon: productDetailsIcon3,
+    title: "12-Mo Fresh",
+    subtitle: "Nitrogen Flushed",
+    desktopSubtitle: "Multi-barrier foil pouch",
+  },
+];
 
 const ProductDetailsHero = ({
   product,
@@ -17,13 +46,27 @@ const ProductDetailsHero = ({
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 
   const activePack =
-    product.packs?.[selectedPack] || product.packs?.["250g"];
+    product.packs?.[selectedPack] || product.packs?.["250g"] || { price: 0 };
 
   const galleryItems = product.galleryItems || [];
   const currentMedia =
     galleryItems[activeThumbIdx] || galleryItems[0] || {};
 
   const totalAmount = (activePack?.price || 0) * qty;
+
+  const guaranteeItems =
+    Array.isArray(product.guarantees) && product.guarantees.length > 0
+      ? product.guarantees.map((g, idx) => {
+          const fallback = defaultGuaranteeBadges[idx] || defaultGuaranteeBadges[0];
+          return {
+            id: g.id || fallback.id,
+            icon: g.icon || fallback.icon,
+            title: g.title || fallback.title,
+            subtitle: g.subtitle || fallback.subtitle,
+            desktopSubtitle: g.desktopSubtitle || g.subtitle || fallback.desktopSubtitle,
+          };
+        })
+      : defaultGuaranteeBadges;
 
   useEffect(() => {
     if (!isLightboxOpen) return;
@@ -41,23 +84,33 @@ const ProductDetailsHero = ({
     };
 
     window.addEventListener("keydown", handleKeyDown);
-
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isLightboxOpen, galleryItems.length]);
 
   const GuaranteeCards = () => (
-    <div className="grid grid-cols-3 gap-2.5 pt-1">
-      {(product.guarantees || []).map((g) => (
+    <div className="grid grid-cols-3 gap-2 sm:gap-2.5 pt-1">
+      {guaranteeItems.map((g) => (
         <div
           key={g.id}
-          className="bg-white rounded-xl border border-[#ECE8DF] px-2 sm:px-3 py-2.5 text-center shadow-2xs min-w-0"
+          className="bg-white rounded-xl border border-[#ECE8DF] px-2 sm:px-3 py-2.5 text-center shadow-2xs min-w-0 flex flex-col items-center justify-center"
         >
+          <div className="relative w-5 h-5 mb-1 flex items-center justify-center">
+            <Image
+              src={g.icon}
+              alt={g.title}
+              width={20}
+              height={20}
+              className="w-5 h-5 object-contain"
+            />
+          </div>
+
           <p className="text-[10px] sm:text-[10.5px] font-bold text-[#122911] leading-tight">
             {g.title}
           </p>
 
           <p className="text-[8px] sm:text-[9px] text-[#7A7E78] mt-0.5 leading-tight">
-            {g.subtitle}
+            <span className="lg:hidden">{g.subtitle}</span>
+            <span className="hidden lg:inline">{g.desktopSubtitle}</span>
           </p>
         </div>
       ))}
@@ -66,15 +119,10 @@ const ProductDetailsHero = ({
 
   return (
     <div className="mb-10 sm:mb-12 lg:mb-16 font-jakarta">
-
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-9 items-start">
-
         {/* LEFT: PRODUCT GALLERY */}
-
         <div className="lg:col-span-6 space-y-2.5 sm:space-y-3.5">
-
           {/* Main Image */}
-
           <div
             role="button"
             tabIndex={0}
@@ -86,7 +134,7 @@ const ProductDetailsHero = ({
               }
             }}
             aria-label={`Open full view image of ${product.title}`}
-            className="relative w-full h-[230px] sm:h-[340px] md:h-[390px] lg:h-[385px] rounded-[15px] sm:rounded-[20px] overflow-hidden bg-[#EFECE4] border border-[#E6E2D8] shadow-2xs cursor-zoom-in group"
+            className="relative w-full h-[230px] sm:h-[340px] md:h-[390px] lg:h-[430px] rounded-[15px] sm:rounded-[20px] overflow-hidden bg-[#EFECE4] border border-[#E6E2D8] shadow-2xs cursor-zoom-in group"
           >
             {currentMedia.image && (
               <Image
@@ -100,14 +148,12 @@ const ProductDetailsHero = ({
             )}
 
             {/* Origin Pill */}
-
             <div className="absolute top-2.5 sm:top-3.5 left-2.5 sm:left-3.5 z-10 inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-[#112614]/90 text-white text-[8px] sm:text-[9.5px] font-bold uppercase tracking-[0.07em] shadow-xs">
               <span className="text-[#F5A623]">✦</span>
               <span>{product.originPill}</span>
             </div>
 
             {/* Tech Badge */}
-
             <div className="absolute bottom-2.5 sm:bottom-3.5 right-2.5 sm:right-3.5 z-10 inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-white/95 backdrop-blur-2xs text-[#122911] text-[8px] sm:text-[10px] font-bold shadow-xs border border-black/5">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -130,7 +176,6 @@ const ProductDetailsHero = ({
           </div>
 
           {/* Thumbnail Gallery */}
-
           <div className="grid grid-cols-4 gap-2 sm:gap-2.5">
             {galleryItems.map((thumb, idx) => {
               const isSelected = idx === activeThumbIdx;
@@ -146,7 +191,7 @@ const ProductDetailsHero = ({
                       : "border-[#E6E2D8] hover:border-[#C8C2B4]"
                   }`}
                 >
-                  <div className="relative w-full h-[48px] sm:h-[62px] bg-[#F5F3EE]">
+                  <div className="relative w-full h-[54px] sm:h-[68px] bg-[#F5F3EE]">
                     {thumb.image && (
                       <Image
                         src={thumb.image}
@@ -159,7 +204,7 @@ const ProductDetailsHero = ({
                   </div>
 
                   <span
-                    className={`py-1 text-center text-[8px] sm:text-[10px] font-semibold ${
+                    className={`py-1 text-center text-[8.5px] sm:text-[10px] font-semibold ${
                       isSelected
                         ? "bg-[#F4F8F4] text-[#122911] font-bold"
                         : "text-[#5C635A]"
@@ -172,26 +217,20 @@ const ProductDetailsHero = ({
             })}
           </div>
 
-          {/* DESKTOP GUARANTEES - Original Position */}
-
+          {/* DESKTOP GUARANTEES */}
           <div className="hidden lg:block">
             <GuaranteeCards />
           </div>
-
         </div>
 
         {/* RIGHT: PRODUCT INFORMATION */}
-
         <div className="lg:col-span-6 space-y-3 sm:space-y-4">
-
           {/* Batch Code */}
-
           <p className="text-[8px] sm:text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#8B5E2B]">
             | {product.batchCode}
           </p>
 
           {/* Product Title */}
-
           <div>
             <h1 className="font-playfair text-[25px] sm:text-3xl md:text-4xl lg:text-[38px] font-bold text-[#122911] leading-[1.15] tracking-tight mb-2">
               {product.title}
@@ -203,7 +242,6 @@ const ProductDetailsHero = ({
           </div>
 
           {/* Rating */}
-
           <div className="flex flex-wrap items-center gap-2 text-[10px] sm:text-[11px] pb-0.5">
             <span className="text-[#F5A623] tracking-tight text-xs">
               ★★★★★
@@ -228,7 +266,6 @@ const ProductDetailsHero = ({
           </div>
 
           {/* Price Card */}
-
           <div className="bg-white rounded-xl sm:rounded-2xl border border-[#ECE8DF] px-3.5 sm:px-4 py-3 sm:py-3.5 flex items-center justify-between gap-3 shadow-2xs">
             <div>
               <p className="text-[8px] sm:text-[8.5px] font-bold uppercase tracking-[0.1em] text-[#858A82] mb-1">
@@ -252,7 +289,6 @@ const ProductDetailsHero = ({
           </div>
 
           {/* Pack Selector */}
-
           <div>
             <div className="flex items-center justify-between gap-2 text-[9px] sm:text-[10.5px] mb-2">
               <span className="font-bold text-[#1A1D19]">
@@ -266,7 +302,8 @@ const ProductDetailsHero = ({
 
             <div className="grid grid-cols-2 gap-2 sm:gap-3">
               {["250g", "500g"].map((packKey) => {
-                const pack = product.packs[packKey];
+                const pack = product.packs?.[packKey];
+                if (!pack) return null;
                 const isSelected = selectedPack === packKey;
 
                 return (
@@ -312,7 +349,6 @@ const ProductDetailsHero = ({
           </div>
 
           {/* Quantity + Add To Cart */}
-
           <div className="flex items-center gap-2 sm:gap-3 pt-0.5">
             <div className="inline-flex items-center border border-[#DFDBD0] rounded-lg sm:rounded-xl bg-white h-10 sm:h-11 px-1 shrink-0">
               <button
@@ -354,14 +390,12 @@ const ProductDetailsHero = ({
             </button>
           </div>
 
-          {/* MOBILE + TABLET GUARANTEES */}
-
+          {/* MOBILE GUARANTEE BADGES */}
           <div className="lg:hidden">
             <GuaranteeCards />
           </div>
 
-          {/* Buy Now */}
-
+          {/* DESKTOP BUY NOW BUTTON */}
           <button
             type="button"
             onClick={() =>
@@ -371,7 +405,7 @@ const ProductDetailsHero = ({
                 totalAmount,
               })
             }
-            className="w-full h-10 sm:h-11 rounded-lg sm:rounded-xl bg-[#0D3314] hover:bg-[#14471D] text-white text-[10px] sm:text-xs lg:text-[13px] font-bold inline-flex items-center justify-center gap-2 transition-colors shadow-xs cursor-pointer"
+            className="hidden lg:inline-flex w-full h-11 rounded-xl bg-[#0D3314] hover:bg-[#14471D] text-white text-[13px] font-bold items-center justify-center gap-2 transition-colors shadow-xs cursor-pointer"
           >
             <span className="text-[#F5A623]">⚡</span>
             <span>
@@ -379,66 +413,150 @@ const ProductDetailsHero = ({
             </span>
           </button>
 
-          {/* Delivery Information */}
-
-          <div className="bg-white rounded-xl sm:rounded-2xl border border-[#ECE8DF] p-3 sm:p-4 space-y-2.5 sm:space-y-3 shadow-2xs">
-
+          {/* DESKTOP DELIVERY INFORMATION */}
+          <div className="hidden lg:block bg-white rounded-2xl border border-[#ECE8DF] p-4 space-y-2.5 shadow-2xs">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-2.5">
-                <span className="text-[#8B5E2B] text-sm mt-0.5">
-                  🚚
-                </span>
+                <div className="w-4 h-4 mt-0.5 shrink-0 flex items-center justify-center">
+                  <Image
+                    src={deliveryIcon1}
+                    alt="Inside Dhaka Express"
+                    width={16}
+                    height={16}
+                    className="w-4 h-4 object-contain"
+                  />
+                </div>
 
                 <div>
-                  <p className="text-[10px] sm:text-[11px] font-bold text-[#122911]">
-                    {product.delivery.dhakaTitle}
+                  <p className="text-[11px] font-bold text-[#122911]">
+                    {product.delivery?.dhakaTitle || "Inside Dhaka Express:"}
                   </p>
 
-                  <p className="text-[9px] sm:text-[10px] text-[#6A6F68] mt-0.5">
-                    {product.delivery.dhakaSub}
+                  <p className="text-[9.5px] text-[#6A6F68] mt-0.5">
+                    {product.delivery?.dhakaSub ||
+                      "Dispatched directly from Tejgaon Food Labs via eco-van courier."}
                   </p>
                 </div>
               </div>
 
-              <span className="text-[10px] sm:text-[11px] font-extrabold text-[#122911] shrink-0">
-                {product.delivery.dhakaFee}
+              <span className="text-[11px] font-extrabold text-[#122911] shrink-0">
+                {product.delivery?.dhakaFee || "৳80 (1–2 Days)"}
               </span>
             </div>
 
             <div className="flex items-start justify-between gap-3 pt-2.5 border-t border-[#F3F0E8]">
               <div className="flex items-start gap-2.5">
-                <span className="text-[#2E7D32] text-sm mt-0.5">
-                  📦
-                </span>
+                <div className="w-4 h-4 mt-0.5 shrink-0 flex items-center justify-center">
+                  <Image
+                    src={deliveryIcon2}
+                    alt="All Bangladesh Districts"
+                    width={16}
+                    height={16}
+                    className="w-4 h-4 object-contain"
+                  />
+                </div>
 
                 <div>
-                  <p className="text-[10px] sm:text-[11px] font-bold text-[#122911]">
-                    {product.delivery.nationwideTitle}
+                  <p className="text-[11px] font-bold text-[#122911]">
+                    {product.delivery?.nationwideTitle ||
+                      "All Bangladesh Districts:"}
                   </p>
 
-                  <p className="text-[9px] sm:text-[10px] text-[#6A6F68] mt-0.5">
-                    {product.delivery.nationwideSub}
+                  <p className="text-[9.5px] text-[#6A6F68] mt-0.5">
+                    {product.delivery?.nationwideSub ||
+                      "SteadFast / SA Paribahan express courier with safe fragile packaging."}
                   </p>
                 </div>
               </div>
 
-              <span className="text-[10px] sm:text-[11px] font-extrabold text-[#122911] shrink-0">
-                {product.delivery.nationwideFee}
+              <span className="text-[11px] font-extrabold text-[#122911] shrink-0">
+                {product.delivery?.nationwideFee || "৳120 (3–4 Days)"}
               </span>
             </div>
 
-            <div className="pt-2.5 border-t border-[#F3F0E8] flex items-center gap-2 text-[9px] sm:text-[10px] font-semibold text-[#5C635A]">
-              <span>💳</span>
-              <span>{product.delivery.codNote}</span>
+            <div className="pt-2.5 border-t border-[#F3F0E8] flex items-center gap-2 text-[10px] font-semibold text-[#5C635A]">
+              <div className="w-4 h-4 shrink-0 flex items-center justify-center">
+                <Image
+                  src={deliveryIcon3}
+                  alt="Cash on Delivery"
+                  width={16}
+                  height={16}
+                  className="w-4 h-4 object-contain"
+                />
+              </div>
+              <span>
+                {product.delivery?.codNote ||
+                  "Cash on Delivery (COD) available nationwide with 0% prepayment."}
+              </span>
             </div>
-
           </div>
 
+          {/* MOBILE DELIVERY INFORMATION */}
+          <div className="lg:hidden bg-[#F3F5F1] rounded-2xl border border-[#E4E8E0] p-3.5 space-y-2.5">
+            <div className="flex items-center gap-2 text-[#122911]">
+              <Image
+                src={deliveryIcon1}
+                alt="Fast Guaranteed Shipping"
+                width={18}
+                height={18}
+                className="w-4.5 h-4.5 object-contain shrink-0"
+              />
+              <h3 className="text-[12.5px] font-extrabold tracking-tight">
+                Fast Guaranteed Shipping
+              </h3>
+            </div>
+
+            <div className="bg-white rounded-xl border border-[#ECEAE2] px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-2xs">
+              <div className="flex items-start gap-2.5 min-w-0">
+                <span className="w-2 h-2 rounded-full bg-[#2E7D32] mt-1.5 shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-[11.5px] font-bold text-[#122911] leading-snug">
+                    Inside Dhaka Express
+                  </p>
+                  <p className="text-[10px] text-[#5C635A] leading-snug">
+                    Delivery within 24–48 Hours
+                  </p>
+                </div>
+              </div>
+              <span className="text-[12.5px] font-extrabold text-[#122911] shrink-0">
+                ৳80
+              </span>
+            </div>
+
+            <div className="bg-white rounded-xl border border-[#ECEAE2] px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-2xs">
+              <div className="flex items-start gap-2.5 min-w-0">
+                <span className="w-2 h-2 rounded-full bg-[#9C6214] mt-1.5 shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-[11.5px] font-bold text-[#122911] leading-snug">
+                    All 64 District Hubs
+                  </p>
+                  <p className="text-[10px] text-[#5C635A] leading-snug">
+                    Steadfast Logistics (3–4 Days)
+                  </p>
+                </div>
+              </div>
+              <span className="text-[12.5px] font-extrabold text-[#122911] shrink-0">
+                ৳120
+              </span>
+            </div>
+
+            <div className="flex items-start gap-2 pt-0.5 px-0.5 text-[10.5px] font-semibold text-[#4E544C] leading-snug">
+              <Image
+                src={deliveryIcon3}
+                alt="Cash on Delivery"
+                width={16}
+                height={16}
+                className="w-4 h-4 object-contain mt-0.5 shrink-0"
+              />
+              <span>
+                Cash on Delivery (COD) available with 0% advance requirement.
+              </span>
+            </div>
+          </div>
         </div>
       </div>
 
       {/* IMAGE LIGHTBOX */}
-
       {isLightboxOpen && (
         <div
           role="dialog"
@@ -507,7 +625,6 @@ const ProductDetailsHero = ({
           </div>
         </div>
       )}
-
     </div>
   );
 };

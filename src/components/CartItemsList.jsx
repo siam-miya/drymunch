@@ -17,7 +17,7 @@ const CartItemsList = ({ items = [], onUpdateQuantity, onRemoveItem }) => {
 
   return (
     <div className="bg-white rounded-2xl sm:rounded-[20px] border border-[#ECE8DF] p-3.5 sm:p-6 shadow-2xs font-jakarta">
-      {/* Column Headers (Desktop) */}
+      {/* Desktop Column Headers */}
       <div className="hidden md:grid md:grid-cols-12 gap-3 pb-3 border-b border-[#F2EFE7] text-[9.5px] font-bold uppercase tracking-[0.1em] text-[#7A7E78]">
         <div className="col-span-6">HARVEST SELECTION</div>
         <div className="col-span-2 text-center">UNIT PRICE</div>
@@ -31,8 +31,9 @@ const CartItemsList = ({ items = [], onUpdateQuantity, onRemoveItem }) => {
           const unitPrice = Number(item.unitPrice || 0);
           const qty = Number(item.quantity || 1);
           const lineSubtotal = unitPrice * qty;
+          const grams = parseInt(item.weight, 10) || 250;
           const perGram =
-            item.perGramText || `৳${(unitPrice / 250).toFixed(2)}/g`;
+            item.perGramText || `৳${(unitPrice / grams).toFixed(2)}/g`;
 
           return (
             <div
@@ -58,17 +59,25 @@ const CartItemsList = ({ items = [], onUpdateQuantity, onRemoveItem }) => {
                   )}
 
                   {item.cornerTag && (
-                    <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-[#122911]/90 text-white text-[7.5px] sm:text-[8px] font-bold uppercase">
+                    <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-[#122911]/85 text-white text-[7.5px] sm:text-[8px] font-bold uppercase tracking-wide">
                       {item.cornerTag}
                     </span>
                   )}
                 </Link>
 
                 <div className="min-w-0 flex-1">
+                  {/* Desktop Highlight Pill */}
+                  <div className="hidden md:flex items-center gap-1.5 mb-1">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FDF3E3] border border-[#F5E1BE] text-[#8B5E2B] text-[8.5px] font-bold uppercase tracking-wider">
+                      <span>✦</span>
+                      <span>{item.highlightPill || "RICH IN VITAMIN A & C"}</span>
+                    </span>
+                  </div>
+
                   <div className="flex items-start justify-between gap-2">
                     <Link
                       href={`/category/product/${item.id}`}
-                      className="block font-playfair md:font-playfair text-sm sm:text-[17px] font-bold text-[#122911] hover:text-[#2E7D32] leading-snug line-clamp-2 md:line-clamp-1"
+                      className="block font-playfair text-sm sm:text-[17px] font-bold text-[#122911] hover:text-[#2E7D32] leading-snug line-clamp-2"
                     >
                       {item.title}
                     </Link>
@@ -83,13 +92,23 @@ const CartItemsList = ({ items = [], onUpdateQuantity, onRemoveItem }) => {
                     </button>
                   </div>
 
-                  <p className="text-[10.5px] text-[#6A6F68] mt-0.5 truncate">
+                  {/* Mobile Weight + Bioactive Line */}
+                  <p className="md:hidden text-[10.5px] text-[#6A6F68] mt-0.5 truncate">
                     {item.weight} •{" "}
                     <span className="text-[#2E7D32] font-semibold">
-                      {item.highlightPill || "98% Bioactive Lock"}
+                      {item.bioactiveText || "98% Bioactive Nutrient Lock"}
                     </span>
                   </p>
 
+                  {/* Desktop Size Line */}
+                  <p className="hidden md:block text-[11px] text-[#5C635A] mt-0.5">
+                    Size:{" "}
+                    <strong className="font-semibold text-[#122911]">
+                      {item.sizeLabel || `${item.weight} Family Pack`}
+                    </strong>
+                  </p>
+
+                  {/* Mobile Unit Price */}
                   <p className="md:hidden text-[10.5px] text-[#5C635A] mt-1">
                     Unit:{" "}
                     <strong className="text-[#122911]">
@@ -100,11 +119,12 @@ const CartItemsList = ({ items = [], onUpdateQuantity, onRemoveItem }) => {
                     </span>
                   </p>
 
+                  {/* Desktop Remove & Save for Later */}
                   <div className="hidden md:flex items-center gap-3 mt-2 text-[10px]">
                     <button
                       type="button"
                       onClick={() => handleRemove(item)}
-                      className="font-semibold text-[#5C635A] hover:text-[#B91C1C] inline-flex items-center gap-1 cursor-pointer"
+                      className="font-medium text-[#6A6F68] hover:text-[#B91C1C] inline-flex items-center gap-1 cursor-pointer"
                     >
                       <span>🗑</span>
                       <span>Remove</span>
@@ -113,7 +133,7 @@ const CartItemsList = ({ items = [], onUpdateQuantity, onRemoveItem }) => {
                     <button
                       type="button"
                       onClick={() => handleSaveForLater(item)}
-                      className="font-semibold text-[#5C635A] hover:text-[#122911] inline-flex items-center gap-1 cursor-pointer"
+                      className="font-medium text-[#6A6F68] hover:text-[#122911] inline-flex items-center gap-1 cursor-pointer"
                     >
                       <span>♡</span>
                       <span>Save for Later</span>
@@ -166,7 +186,7 @@ const CartItemsList = ({ items = [], onUpdateQuantity, onRemoveItem }) => {
 
               {/* Desktop Unit Price */}
               <div className="hidden md:block md:col-span-2 md:text-center">
-                <p className="text-xs sm:text-sm font-extrabold text-[#122911]">
+                <p className="text-xs sm:text-sm font-bold text-[#122911]">
                   ৳{unitPrice.toLocaleString()}
                 </p>
                 <p className="text-[9.5px] text-[#858A82]">{perGram}</p>
@@ -199,7 +219,7 @@ const CartItemsList = ({ items = [], onUpdateQuantity, onRemoveItem }) => {
 
               {/* Desktop Line Subtotal */}
               <div className="hidden md:block md:col-span-2 md:text-right">
-                <p className="text-sm sm:text-base font-extrabold text-[#122911]">
+                <p className="text-sm sm:text-[15px] font-bold text-[#122911]">
                   ৳{lineSubtotal.toLocaleString()}
                 </p>
               </div>

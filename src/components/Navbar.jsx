@@ -16,6 +16,7 @@ import {
 import mainLogo from "./../../public/mainLogo.png";
 import { useCart } from "@/context/CartContext";
 import Menubar, { navItems } from "@/components/Menubar";
+import TopCartDrawer from "@/components/TopCartDrawer";
 
 const Navbar = () => {
   const pathname = usePathname();
@@ -24,9 +25,11 @@ const Navbar = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
 
   useEffect(() => {
     setMobileMenuOpen(false);
+    setCartDrawerOpen(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -72,7 +75,7 @@ const Navbar = () => {
               </Link>
             </div>
 
-            {/* Right: Search, Help, Cart Badge, User */}
+            {/* Right: Search, Help, Cart Badge (Direct /cart on Mobile), User */}
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
@@ -97,7 +100,7 @@ const Navbar = () => {
 
               <Link
                 href="/cart"
-                aria-label="Open shopping cart"
+                aria-label="Go to shopping cart"
                 className="relative w-8 h-8 rounded-full hover:bg-[#EFECE4] flex items-center justify-center text-[#122911]"
               >
                 <ShoppingBag className="w-4 h-4 stroke-[2.1]" />
@@ -163,7 +166,7 @@ const Navbar = () => {
               </div>
             </form>
 
-            {/* Right: Action Pills (Help & Orders, Cart, Profile) */}
+            {/* Right: Action Pills (Help & Orders, Top Cart Drawer Trigger, Profile) */}
             <div className="flex items-center gap-3 lg:gap-3.5 shrink-0">
               <Link
                 href="/help-orders"
@@ -182,9 +185,10 @@ const Navbar = () => {
                 </div>
               </Link>
 
-              <Link
-                href="/cart"
-                aria-label="Open shopping cart page"
+              <button
+                type="button"
+                onClick={() => setCartDrawerOpen(true)}
+                aria-label="Open top shopping cart drawer"
                 className="flex items-center gap-3 bg-[#F3F2EE] hover:bg-[#EAE8E1] px-5 py-2.5 rounded-2xl transition-colors cursor-pointer"
               >
                 <div className="relative flex items-center justify-center text-[#122911]">
@@ -201,7 +205,7 @@ const Navbar = () => {
                     ৳{subtotal.toLocaleString()}
                   </span>
                 </div>
-              </Link>
+              </button>
 
               <Link
                 href="/login"
@@ -219,6 +223,12 @@ const Navbar = () => {
           <Menubar />
         </div>
       </div>
+
+      {/* Desktop/Tablet Top Slide-Down Cart Drawer */}
+      <TopCartDrawer
+        open={cartDrawerOpen}
+        onClose={() => setCartDrawerOpen(false)}
+      />
 
       {/* Mobile Left Navigation Drawer */}
       <div

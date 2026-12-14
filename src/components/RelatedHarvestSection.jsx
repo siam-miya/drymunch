@@ -3,13 +3,20 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { Plus } from "lucide-react";
+import { toast } from "react-toastify";
+import { useCart } from "@/context/CartContext";
 
 const RelatedHarvestSection = ({ product = {} }) => {
+  const { addItem } = useCart();
+
   const validItems = useMemo(() => {
     const raw = Array.isArray(product?.relatedProducts)
       ? product.relatedProducts
       : [];
-    return raw.filter((item) => Boolean(item && (item?.slug || item?.id || item?._id)));
+    return raw.filter(
+      (item) => Boolean(item && (item?.slug || item?.id || item?._id))
+    );
   }, [product?.relatedProducts]);
 
   // Mobile slider shows 2 cards per slide when there are > 2 items
@@ -43,6 +50,34 @@ const RelatedHarvestSection = ({ product = {} }) => {
 
   if (validItems.length === 0) return null;
 
+  const handleQuickAddToCart = (e, item, price250) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const id = item?.slug || item?.id || item?._id;
+    const title = item?.title || "Untitled Product";
+    const packKey = item?.defaultPack || "250g";
+    const unitPrice = Number(
+      item?.variants?.[packKey]?.price ?? item?.variants?.["250g"]?.price ?? price250
+    );
+
+    addItem?.(
+      {
+        id,
+        slug: item?.slug || id,
+        title,
+        pack: packKey,
+        weight: packKey,
+        quantity: 1,
+        unitPrice,
+        image: item?.image || "",
+      },
+      { openDrawer: false }
+    );
+
+    toast.success(`${title} added to cart!`);
+  };
+
   const handleTouchStart = (e) => {
     setIsPaused(true);
     touchStartXRef.current = e.touches[0].clientX;
@@ -68,7 +103,7 @@ const RelatedHarvestSection = ({ product = {} }) => {
     setIsPaused(false);
   };
 
-  const renderCard = (item, index) => {
+  const renderCard = (item, index, isMobile = false) => {
     const price250 = item?.variants?.["250g"]?.price ?? 450;
     const regionShort =
       item?.locationPill?.split(",").pop()?.trim() ||
@@ -97,23 +132,48 @@ const RelatedHarvestSection = ({ product = {} }) => {
               No Image
             </div>
           )}
+
+          {isMobile && (
+            <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-[#F9F6EE]/95 text-[#122911] text-[9px] font-bold shadow-2xs truncate max-w-[85%]">
+              {regionShort}
+            </span>
+          )}
         </div>
 
-        {/* Region */}
-        <p className="text-[9px] sm:text-[9.5px] font-semibold text-[#8B5E2B] truncate mb-0.5 sm:mb-1">
-          {regionShort}
-        </p>
+        {/* Region (Desktop/Tablet) */}
+        {!isMobile && (
+          <p className="text-[9px] sm:text-[9.5px] font-semibold text-[#8B5E2B] truncate mb-0.5 sm:mb-1">
+            {regionShort}
+          </p>
+        )}
 
         {/* Product Name */}
         <h3 className="font-playfair text-xs sm:text-[13px] font-bold text-[#122911] group-hover:text-[#2E7D32] transition-colors line-clamp-2 min-h-[30px] sm:min-h-[32px] mb-1.5 sm:mb-2">
           {item?.title || "Untitled Product"}
         </h3>
 
-        {/* Price */}
-        <p className="text-[10.5px] sm:text-xs font-bold text-[#5C635A] mt-auto">
-          ৳{Number(price250).toLocaleString("en-BD")}
-          <span className="font-normal text-[#858A82]"> / 250g</span>
-        </p>
+        {/* Price + Mobile-only (+) Add to Cart Button */}
+        {isMobile ? (
+          <div className="flex items-center justify-between gap-2 mt-auto pt-0.5">
+            <p className="text-xs font-extrabold text-[#122911]">
+              ৳{Number(price250).toLocaleString("en-BD")}
+            </p>
+
+            <button
+              type="button"
+              onClick={(e) => handleQuickAddToCart(e, item, price250)}
+              aria-label={`Add ${item?.title || "product"} to cart`}
+              className="w-7 h-7 rounded-full bg-[#0D3314] hover:bg-[#14471D] active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-2xs"
+            >
+              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+            </button>
+          </div>
+        ) : (
+          <p className="text-[10.5px] sm:text-xs font-bold text-[#5C635A] mt-auto">
+            ৳{Number(price250).toLocaleString("en-BD")}
+            <span className="font-normal text-[#858A82]"> / 250g</span>
+          </p>
+        )}
       </Link>
     );
   };
@@ -138,7 +198,7 @@ const RelatedHarvestSection = ({ product = {} }) => {
         </p>
       </div>
 
-      {/* Mobile Slider (< sm) */}
+      {/* Mobile Auto Slider (< sm) with (+) button, no left/right arrows */}
       <div
         className="block sm:hidden"
         onMouseEnter={() => setIsPaused(true)}
@@ -156,64 +216,38 @@ const RelatedHarvestSection = ({ product = {} }) => {
                 key={slideIdx}
                 className="w-full shrink-0 grid grid-cols-2 gap-3 items-stretch"
               >
-                {slideGroup.map((item, idx) => renderCard(item, idx))}
+                {slideGroup.map((item, idx) => renderCard(item, idx, true))}
               </div>
             ))}
           </div>
         </div>
 
-        {/* Dots + Prev/Next Controls */}
+        {/* Dots Indicator */}
         {mobileSlides.length > 1 && (
-          <div className="flex items-center justify-between gap-3 mt-3.5 px-1">
-            <button
-              type="button"
-              onClick={() =>
-                setActiveSlide(
-                  (prev) => (prev - 1 + mobileSlides.length) % mobileSlides.length
-                )
-              }
-              aria-label="Previous related harvests"
-              className="w-8 h-8 rounded-full bg-white border border-[#E2DDD2] text-[#122911] flex items-center justify-center text-xs font-bold shadow-2xs cursor-pointer"
-            >
-              ←
-            </button>
-
-            <div className="flex items-center justify-center gap-1.5">
-              {mobileSlides.map((_, idx) => {
-                const isCurrent = activeSlide === idx;
-                return (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => setActiveSlide(idx)}
-                    aria-label={`Go to slide ${idx + 1}`}
-                    className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                      isCurrent
-                        ? "w-5 bg-[#122911]"
-                        : "w-2 bg-[#D6D1C6] hover:bg-[#B8B2A6]"
-                    }`}
-                  />
-                );
-              })}
-            </div>
-
-            <button
-              type="button"
-              onClick={() =>
-                setActiveSlide((prev) => (prev + 1) % mobileSlides.length)
-              }
-              aria-label="Next related harvests"
-              className="w-8 h-8 rounded-full bg-white border border-[#E2DDD2] text-[#122911] flex items-center justify-center text-xs font-bold shadow-2xs cursor-pointer"
-            >
-              →
-            </button>
+          <div className="flex items-center justify-center gap-1.5 mt-3.5">
+            {mobileSlides.map((_, idx) => {
+              const isCurrent = activeSlide === idx;
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setActiveSlide(idx)}
+                  aria-label={`Go to slide ${idx + 1}`}
+                  className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                    isCurrent
+                      ? "w-5 bg-[#122911]"
+                      : "w-2 bg-[#D6D1C6] hover:bg-[#B8B2A6]"
+                  }`}
+                />
+              );
+            })}
           </div>
         )}
       </div>
 
-      {/* Tablet & Desktop Grid (sm+) */}
+      {/* Tablet & Desktop Grid (sm+) — No (+) button */}
       <div className="hidden sm:grid sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-7 gap-3 sm:gap-4 items-stretch">
-        {validItems.map((item, index) => renderCard(item, index))}
+        {validItems.map((item, index) => renderCard(item, index, false))}
       </div>
     </section>
   );

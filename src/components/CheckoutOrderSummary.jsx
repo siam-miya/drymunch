@@ -1,9 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
+import { ChevronUp, ChevronDown, Headphones } from "lucide-react";
 import { toast } from "react-toastify";
-
+import Image from "next/image";
+import keyLogo from "../asset/icon/key.png"
 const CheckoutOrderSummary = ({
   items = [],
   onRemoveItem,
@@ -11,6 +13,8 @@ const CheckoutOrderSummary = ({
   onPlaceOrder,
   isSubmitting = false,
 }) => {
+  const [isMobileExpanded, setIsMobileExpanded] = useState(true);
+
   const hasItems = Array.isArray(items) && items.length > 0;
 
   const itemsSubtotal = hasItems
@@ -37,9 +41,113 @@ const CheckoutOrderSummary = ({
 
   return (
     <div className="space-y-4 font-jakarta lg:sticky lg:top-24">
-      {/* Main Harvest Basket Card */}
-      <div className="bg-white rounded-[20px] border border-[#ECE8DF] p-5 shadow-2xs">
-        {/* Header */}
+      {/* MOBILE COLLAPSIBLE HARVEST BASKET (< lg) */}
+      <div className="lg:hidden bg-white rounded-2xl border border-[#ECE8DF] p-3.5 shadow-2xs">
+        <button
+          type="button"
+          onClick={() => setIsMobileExpanded((prev) => !prev)}
+          className="w-full flex items-center justify-between gap-2 text-left cursor-pointer"
+        >
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-[#9C6214]">🧺</span>
+            <span className="text-xs font-extrabold text-[#122911]">
+              Harvest Basket ({totalUnits} {totalUnits === 1 ? "Item" : "Items"})
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <span className="text-xs font-extrabold text-[#122911]">
+              ৳{totalPayable.toLocaleString()}
+            </span>
+            {isMobileExpanded ? (
+              <ChevronUp className="w-4 h-4 text-[#5C635A]" />
+            ) : (
+              <ChevronDown className="w-4 h-4 text-[#5C635A]" />
+            )}
+          </div>
+        </button>
+
+        {isMobileExpanded && (
+          <div className="mt-3 pt-3 border-t border-[#F2EFE7] space-y-2.5">
+            {!hasItems ? (
+              <p className="text-[11px] text-[#6A6F68] text-center py-2">
+                Your Harvest Basket is empty.
+              </p>
+            ) : (
+              items.map((item) => {
+                const lineTotal =
+                  Number(item.unitPrice || 0) * Number(item.quantity || 1);
+
+                return (
+                  <div
+                    key={item.lineKey}
+                    className="flex items-center justify-between gap-2.5 py-1"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-10 h-10 rounded-lg bg-[#F5F3EE] border border-[#E6E2D8] overflow-hidden shrink-0 flex items-center justify-center">
+                        {item.image ? (
+                          <img
+                            src={item.image}
+                            alt={item.title}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <span className="text-[9px] font-bold text-[#122911]">
+                            {item.weight}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-bold text-[#122911] truncate">
+                          {item.title}
+                        </p>
+                        <p className="text-[9.5px] text-[#6A6F68] truncate">
+                          {item.weight} pouch •{" "}
+                          {item.subtitle || "0% Added Sugar"}
+                          {item.quantity > 1 ? ` × ${item.quantity}` : ""}
+                        </p>
+                      </div>
+                    </div>
+
+                    <span className="text-[11px] font-extrabold text-[#122911] shrink-0">
+                      ৳{lineTotal.toLocaleString()}
+                    </span>
+                  </div>
+                );
+              })
+            )}
+
+            <div className="pt-2.5 border-t border-[#F2EFE7] space-y-1.5 text-[10.5px]">
+              <div className="flex items-center justify-between text-[#5C635A]">
+                <span>Items Subtotal</span>
+                <span className="font-semibold text-[#4E544C]">
+                  ৳{itemsSubtotal.toLocaleString()}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-[#5C635A]">
+                <span>
+                  Shipping Cost (
+                  {deliveryZone === "dhaka"
+                    ? "Inside Dhaka EcoFleet"
+                    : "Outside Dhaka"}
+                  )
+                </span>
+                <span className="font-semibold text-[#4E544C]">
+                  ৳{shippingCost}
+                </span>
+              </div>
+              <div className="flex items-center justify-between pt-1.5 border-t border-[#F2EFE7] text-xs font-extrabold text-[#122911]">
+                <span>Total Payable</span>
+                <span>৳{totalPayable.toLocaleString()} BDT</span>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* DESKTOP HARVEST BASKET CARD (lg+) */}
+      <div className="hidden lg:block bg-white rounded-[20px] border border-[#ECE8DF] p-5 shadow-2xs">
         <div className="flex items-center justify-between gap-2 pb-3.5 mb-4 border-b border-[#F2EFE7]">
           <div className="flex items-center gap-2">
             <span className="text-[#8B5E2B] text-sm">🧺</span>
@@ -62,7 +170,6 @@ const CheckoutOrderSummary = ({
           </Link>
         </div>
 
-        {/* Basket Items or Empty State */}
         {!hasItems ? (
           <div className="rounded-2xl bg-[#FAF9F5] border border-[#ECE8DF] p-6 text-center mb-4">
             <p className="font-playfair text-base font-bold text-[#122911] mb-1">
@@ -224,7 +331,7 @@ const CheckoutOrderSummary = ({
           disabled={!hasItems || isSubmitting}
           className="checkout-summary-main-cta w-full h-12 rounded-xl bg-[#0D3314] hover:bg-[#14471D] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs sm:text-[13px] font-bold inline-flex items-center justify-center gap-2 transition-colors shadow-xs cursor-pointer"
         >
-          <span>🔒</span>
+          <span><Image src={keyLogo} height={12} width={12} alt="logo"/></span>
           <span>
             {isSubmitting
               ? "Processing Order..."
@@ -265,8 +372,28 @@ const CheckoutOrderSummary = ({
         </div>
       </div>
 
-      {/* Bottom 2 Trust Badges */}
-      <div className="grid grid-cols-2 gap-3">
+      {/* MOBILE URGENT ASSISTANCE CARD (< lg) */}
+      <div className="lg:hidden bg-white rounded-2xl border border-[#ECE8DF] p-3.5 flex items-center gap-3 shadow-2xs">
+        <div className="w-8 h-8 rounded-full bg-[#EEF5EE] text-[#1D4722] flex items-center justify-center shrink-0">
+          <Headphones className="w-4 h-4" />
+        </div>
+        <div className="min-w-0 text-[10.5px]">
+          <p className="font-bold text-[#122911]">
+            Need urgent ordering assistance?
+          </p>
+          <p className="text-[#5C635A] mt-0.5">
+            <a href="tel:+8801711254867" className="font-semibold underline">
+              +880 1711-254867
+            </a>{" "}
+            <span className="text-[#8A5A14] font-semibold">
+              (WhatsApp Available)
+            </span>
+          </p>
+        </div>
+      </div>
+
+      {/* DESKTOP BOTTOM 2 TRUST BADGES (lg+) */}
+      <div className="hidden lg:grid grid-cols-2 gap-3">
         <div className="bg-white rounded-2xl border border-[#ECE8DF] p-3 flex items-center gap-2.5 shadow-2xs">
           <span className="text-sm text-[#8B5E2B]">🍃</span>
           <div>

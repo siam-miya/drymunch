@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -10,7 +9,8 @@ import CheckoutAddressSection from "@/components/CheckoutAddressSection";
 import CheckoutDeliveryAndPayment from "@/components/CheckoutDeliveryAndPayment";
 import CheckoutOrderSummary from "@/components/CheckoutOrderSummary";
 import styles from "./CheckoutResponsive.module.css";
-
+import Image from "next/image";
+import keyLogo from "../../asset/icon/key.png"
 const CheckoutPage = () => {
   const { items, removeItem, deliveryZone, setDeliveryZone, clearCart } =
     useCart();
@@ -104,7 +104,7 @@ const CheckoutPage = () => {
               <strong className="text-[#122911]">
                 {placedOrder.orderRef}
               </strong>{" "}
-              • Total Payable:{" "}
+              - Total Payable:{" "}
               <strong className="text-[#122911]">
                 ৳{placedOrder.totalPayable.toLocaleString()} BDT
               </strong>
@@ -123,14 +123,14 @@ const CheckoutPage = () => {
     );
   }
 
-  return (
+ return (
     <section
-      className={`${styles.page} w-full bg-[#FAF9F5] font-jakarta py-8 sm:py-12 border-b border-[#EFECE6]`}
+      className={`${styles.page} w-full bg-[#FAF9F5] font-jakarta pt-6 pb-10 sm:py-12 border-b border-[#EFECE6]`}
     >
       <div className="container px-3 sm:px-6 lg:px-8 mx-auto">
         <CheckoutStepsHeader activeStep={2} />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-start">
           {/* Order Summary: Mobile-এ সবার উপরে */}
           <div className={`${styles.summary} lg:col-span-5 lg:col-start-8`}>
             <CheckoutOrderSummary
@@ -143,7 +143,9 @@ const CheckoutPage = () => {
           </div>
 
           {/* Checkout Forms */}
-          <div className={`${styles.forms} lg:col-span-7 lg:col-start-1 lg:row-start-1 space-y-4 sm:space-y-6`}>
+          <div
+            className={`${styles.forms} lg:col-span-7 lg:col-start-1 lg:row-start-1 space-y-4 sm:space-y-6`}
+          >
             <CheckoutCustomerSection
               customer={customer}
               onChangeCustomer={setCustomer}
@@ -167,18 +169,26 @@ const CheckoutPage = () => {
         </div>
       </div>
 
-      {/* Mobile Sticky Order Bar */}
-      <div className={styles.mobileOrderBar}>
-        <div className={styles.mobileOrderInner}>
-          <div className="min-w-0">
-            <p className="text-[9px] font-bold uppercase tracking-wide text-[#7A7E78]">
+      {/* Mobile Sticky Order Bar — Above Bottom Nav */}
+      <div
+        className={`${styles.mobileOrderBar} lg:hidden bg-[#FAF9F5] border-t border-[#E6E2D8] px-3.5 py-2 shadow-md`}
+      >
+        <div className="flex items-start gap-2 text-[10px] font-semibold text-[#5C635A] mb-1.5 leading-snug">
+          <span className="text-[#9C6214] text-xs shrink-0 mt-0.5">✺</span>
+          <span>
+            100% Money-Back Freshness Guarantee if moisture seal is breached
+          </span>
+        </div>
+
+        <div
+          className={`${styles.mobileOrderInner} flex items-center justify-between gap-3`}
+        >
+          <div className="min-w-0 shrink-0">
+            <p className="text-[10px] font-medium text-[#5C635A] leading-tight">
               Total Payable
             </p>
-            <p className="text-lg font-extrabold text-[#122911] leading-tight">
+            <p className="text-xl font-extrabold text-[#122911] leading-tight">
               ৳{totalPayable.toLocaleString()}
-            </p>
-            <p className="text-[8px] text-[#858A82]">
-              Including delivery charge
             </p>
           </div>
 
@@ -186,9 +196,9 @@ const CheckoutPage = () => {
             type="button"
             onClick={handlePlaceOrder}
             disabled={!hasItems || isSubmitting}
-            className="flex-1 max-w-[230px] min-h-[44px] px-3 rounded-xl bg-[#0D3314] hover:bg-[#14471D] disabled:opacity-50 disabled:cursor-not-allowed text-white text-[11px] sm:text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors shadow-sm"
+            className="flex-1 max-w-[240px] h-10 px-4 rounded-xl bg-[#0D3314] hover:bg-[#14471D] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors shadow-xs cursor-pointer shrink-0"
           >
-            <span>🔒</span>
+            <span><Image src={keyLogo} height={12} width={12} alt="logo"/></span>
             <span className="truncate">
               {isSubmitting ? "Processing..." : "Confirm & Place Order"}
             </span>

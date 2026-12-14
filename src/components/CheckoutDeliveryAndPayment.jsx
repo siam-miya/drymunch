@@ -48,36 +48,38 @@ const CheckoutDeliveryAndPayment = ({
   ];
 
   return (
-    <div className="space-y-6 font-jakarta">
+    <div className="space-y-4 sm:space-y-6 font-jakarta">
       {/* 3. Delivery Zone & Logistics */}
-      <div className="bg-white rounded-[20px] border border-[#ECE8DF] p-5 sm:p-6 shadow-2xs">
-        <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-full bg-[#EEF5EE] text-[#1D4722] flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
-              🚚
+      <div className="bg-white rounded-[20px] border border-[#ECE8DF] p-4 sm:p-6 shadow-2xs">
+        <div className="flex flex-wrap items-start justify-between gap-3 mb-4 sm:mb-5">
+          <div className="flex items-center lg:items-start gap-2.5 sm:gap-3">
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#0D3314] lg:bg-[#EEF5EE] text-white lg:text-[#1D4722] flex items-center justify-center text-xs font-extrabold shrink-0 lg:mt-0.5">
+              <span className="lg:hidden">3</span>
+              <span className="hidden lg:inline">🚚</span>
             </div>
             <div>
               <h2 className="font-playfair text-lg sm:text-xl font-bold text-[#122911] leading-snug">
-                3. Delivery Zone &amp; Logistics
+                <span className="hidden lg:inline">3. </span>Delivery Zone &amp;
+                Logistics
               </h2>
-              <p className="text-[11px] text-[#6A6F68]">
+              <p className="hidden lg:block text-[11px] text-[#6A6F68]">
                 Guaranteed climate-controlled transport in insulated metallic foil
                 packs.
               </p>
             </div>
           </div>
 
-          <span className="px-2.5 py-0.5 rounded-md bg-[#FDF2D6] text-[#8A5A14] text-[9.5px] font-bold shrink-0">
+          <span className="hidden lg:inline-block px-2.5 py-0.5 rounded-md bg-[#FDF2D6] text-[#8A5A14] text-[9.5px] font-bold shrink-0">
             ✦ Vacuum Sealed Transit
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
           {/* Inside Dhaka */}
           <button
             type="button"
             onClick={() => onChangeZone("dhaka")}
-            className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+            className={`p-3.5 sm:p-4 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
               deliveryZone === "dhaka"
                 ? "bg-[#F6FAF6] border-[#122911] ring-1 ring-[#122911]"
                 : "bg-[#FAF9F5] border-[#E8E4DA] hover:border-[#CFC9BC]"
@@ -110,7 +112,9 @@ const CheckoutDeliveryAndPayment = ({
               <span className="px-2 py-0.5 rounded-md bg-[#EEF5EE] text-[#1D4722] font-bold">
                 ⚡ Priority Slot
               </span>
-              <span className="text-[#7A7E78]">Free return if sealed</span>
+              <span className="hidden sm:inline text-[#7A7E78]">
+                Free return if sealed
+              </span>
             </div>
           </button>
 
@@ -118,7 +122,7 @@ const CheckoutDeliveryAndPayment = ({
           <button
             type="button"
             onClick={() => onChangeZone("outside")}
-            className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+            className={`p-3.5 sm:p-4 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
               deliveryZone === "outside"
                 ? "bg-[#F6FAF6] border-[#122911] ring-1 ring-[#122911]"
                 : "bg-[#FAF9F5] border-[#E8E4DA] hover:border-[#CFC9BC]"
@@ -153,30 +157,34 @@ const CheckoutDeliveryAndPayment = ({
               <span className="px-2 py-0.5 rounded-md bg-white border border-[#E5E1D7] text-[#4E544C] font-semibold">
                 🕒 2–4 Business Days
               </span>
-              <span className="text-[#7A7E78]">Nationwide courier reach</span>
+              <span className="hidden sm:inline text-[#7A7E78]">
+                Nationwide courier reach
+              </span>
             </div>
           </button>
         </div>
       </div>
 
       {/* 4. Payment Method Selection */}
-      <div className="bg-white rounded-[20px] border border-[#ECE8DF] p-5 sm:p-6 shadow-2xs">
-        <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-full bg-[#EEF5EE] text-[#1D4722] flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
-              💳
+      <div className="bg-white rounded-[20px] border border-[#ECE8DF] p-4 sm:p-6 shadow-2xs">
+        <div className="flex flex-wrap items-start justify-between gap-3 mb-4 sm:mb-5">
+          <div className="flex items-center lg:items-start gap-2.5 sm:gap-3">
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#0D3314] lg:bg-[#EEF5EE] text-white lg:text-[#1D4722] flex items-center justify-center text-xs font-extrabold shrink-0 lg:mt-0.5">
+              <span className="lg:hidden">4</span>
+              <span className="hidden lg:inline">💳</span>
             </div>
             <div>
               <h2 className="font-playfair text-lg sm:text-xl font-bold text-[#122911] leading-snug">
-                4. Payment Method Selection
+                <span className="hidden lg:inline">4. </span>Payment Method
+                <span className="hidden lg:inline"> Selection</span>
               </h2>
-              <p className="text-[11px] text-[#6A6F68]">
+              <p className="hidden lg:block text-[11px] text-[#6A6F68]">
                 Official instant MFS gateways &amp; doorstep Cash on Delivery.
               </p>
             </div>
           </div>
 
-          <span className="text-[9.5px] font-bold text-[#8B5E2B] shrink-0">
+          <span className="hidden lg:inline-block text-[9.5px] font-bold text-[#8B5E2B] shrink-0">
             Zero Hidden Fees
           </span>
         </div>
@@ -188,7 +196,7 @@ const CheckoutDeliveryAndPayment = ({
               <div
                 key={opt.id}
                 onClick={() => onChangePayment(opt.id)}
-                className={`rounded-2xl border p-4 transition-all cursor-pointer ${
+                className={`rounded-2xl border p-3.5 sm:p-4 transition-all cursor-pointer ${
                   isSelected
                     ? "bg-[#FAFBF9] border-[#122911] ring-1 ring-[#122911]"
                     : "bg-white border-[#ECE8DF] hover:border-[#CFC9BC]"
@@ -198,9 +206,7 @@ const CheckoutDeliveryAndPayment = ({
                   <div className="flex items-start gap-2.5">
                     <span
                       className={`mt-0.5 w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
-                        isSelected
-                          ? "border-[#122911]"
-                          : "border-[#B6B2A8]"
+                        isSelected ? "border-[#122911]" : "border-[#B6B2A8]"
                       }`}
                     >
                       {isSelected && (
@@ -237,7 +243,7 @@ const CheckoutDeliveryAndPayment = ({
                 </div>
 
                 {isSelected && opt.infoBox && (
-                  <div className="mt-3 rounded-xl bg-[#FDF8EC] border border-[#F2E5C4] px-3.5 py-2.5 flex items-start gap-2 text-[10px] text-[#6B4E1B]">
+                  <div className="hidden lg:flex mt-3 rounded-xl bg-[#FDF8EC] border border-[#F2E5C4] px-3.5 py-2.5 items-start gap-2 text-[10px] text-[#6B4E1B]">
                     <span>ℹ</span>
                     <span>{opt.infoBox}</span>
                   </div>
@@ -249,10 +255,11 @@ const CheckoutDeliveryAndPayment = ({
       </div>
 
       {/* Special Instructions for Rider */}
-      <div className="bg-white rounded-[20px] border border-[#ECE8DF] p-5 sm:p-6 shadow-2xs">
+      <div className="bg-white rounded-[20px] border border-[#ECE8DF] p-4 sm:p-6 shadow-2xs">
         <div className="flex items-center justify-between gap-2 mb-2.5">
-          <h3 className="font-playfair text-base sm:text-lg font-bold text-[#122911]">
-            Special Instructions for Rider (রাইডার)
+          <h3 className="font-playfair text-base sm:text-lg font-bold text-[#122911] inline-flex items-center gap-2">
+            <span className="lg:hidden text-xs">📝</span>
+            <span>Special Instructions for Rider (রাইডার)</span>
           </h3>
           <span className="text-[10px] text-[#8A8F87]">Optional</span>
         </div>

@@ -19,12 +19,13 @@ const CartPage = () => {
   const [discountRate, setDiscountRate] = useState(0);
 
   const handleApplyVoucher = (code) => {
-    if (code === "SHUDDHO10" || code === "DRYMUNCH10") {
-      setVoucherCode(code);
+    const normalized = code.trim().toUpperCase();
+    if (normalized === "SHUDDHO10" || normalized === "DRYMUNCH10") {
+      setVoucherCode(normalized);
       setDiscountRate(0.1);
-      toast.success(`Voucher ${code} applied (10% off)!`);
+      toast.success(`Voucher ${normalized} applied (10% off)!`);
     } else {
-      setVoucherCode(code);
+      setVoucherCode(normalized);
       setDiscountRate(0);
       toast.error("Invalid voucher code. Try SHUDDHO10");
     }
@@ -34,8 +35,18 @@ const CartPage = () => {
   const netSubtotal = Math.max(0, subtotal - discountAmount);
 
   return (
-    <section className="w-full bg-[#FAF9F5] font-jakarta py-6 sm:py-10 lg:py-12 pb-24 lg:pb-12 border-b border-[#EFECE6]">
-      <div className="container px-3.5 sm:px-6 lg:px-8">
+    <section className="w-full bg-[#FAF9F5] font-jakarta py-5 sm:py-10 lg:py-14 pb-10 lg:pb-16 border-b border-[#EFECE6]">
+      {items.length > 0 && (
+        <style jsx global>{`
+          @media (max-width: 1023px) {
+            footer {
+              padding-bottom: 100px !important;
+            }
+          }
+        `}</style>
+      )}
+
+      <div className="container mx-auto max-w-6xl px-3.5 sm:px-6 lg:px-8">
         <CartHeaderBanner totalCount={totalCount} />
 
         {items.length === 0 ? (
@@ -55,43 +66,61 @@ const CartPage = () => {
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 lg:gap-7 items-start">
-            {/* Left 8 Columns */}
-            <div className="lg:col-span-8 space-y-4 sm:space-y-5 min-w-0">
-              <CartBoosterAndVoucher
-                onAddBooster={(boosterItem) =>
-                  addItem(boosterItem, { openDrawer: false })
-                }
-                voucherCode={voucherCode}
-                onApplyVoucher={handleApplyVoucher}
-              />
+          <>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-7 items-start">
+              {/* Left 8 Columns */}
+              <div className="lg:col-span-8 flex flex-col gap-3.5 sm:gap-5 min-w-0">
+                <div className="order-2 lg:order-1">
+                  <CartItemsList
+                    items={items}
+                    onUpdateQuantity={updateQuantity}
+                    onRemoveItem={removeItem}
+                  />
+                </div>
 
-              <CartItemsList
-                items={items}
-                onUpdateQuantity={updateQuantity}
-                onRemoveItem={removeItem}
-              />
+                <div className="order-1 lg:order-2">
+                  <CartBoosterAndVoucher
+                    onAddBooster={(boosterItem) =>
+                      addItem(boosterItem, { openDrawer: false })
+                    }
+                    voucherCode={voucherCode}
+                    onApplyVoucher={handleApplyVoucher}
+                  />
+                </div>
 
-              <CartHarvestJourney />
+                {/* Desktop Harvest Journey */}
+                <div className="hidden lg:block order-3">
+                  <CartHarvestJourney />
+                </div>
+              </div>
+
+              {/* Right 4 Columns */}
+              <div className="lg:col-span-4 flex flex-col gap-4 min-w-0">
+                <CartOrderSummary
+                  subtotal={subtotal}
+                  discountAmount={discountAmount}
+                  voucherCode={voucherCode}
+                />
+
+                {/* Mobile Dark Green Journey + Why Families Trust Shuddho */}
+                <div className="lg:hidden space-y-4">
+                  <CartHarvestJourney />
+                  <CartWhyChooseSection />
+                </div>
+              </div>
             </div>
 
-            {/* Right 4 Columns */}
-            <div className="lg:col-span-4 min-w-0">
-              <CartOrderSummary
-                subtotal={subtotal}
-                discountAmount={discountAmount}
-                voucherCode={voucherCode}
-              />
+            {/* Desktop "Why Discerning Families Choose Shuddho" */}
+            <div className="hidden lg:block">
+              <CartWhyChooseSection />
             </div>
-          </div>
+          </>
         )}
-
-        <CartWhyChooseSection />
       </div>
 
-      {/* Mobile Sticky Bottom Checkout Bar (< lg) */}
+      {/* Mobile Sticky Bottom Checkout Bar */}
       {items.length > 0 && (
-        <div className="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-white/95 backdrop-blur-xs border-t border-[#E6E2D8] px-3.5 py-2.5 shadow-lg font-jakarta">
+        <div className="fixed bottom-[64px] inset-x-0 z-50 lg:hidden bg-white/98 backdrop-blur-xs border-t border-[#E6E2D8] px-3.5 py-2.5 shadow-[0_-6px_20px_rgba(18,41,17,0.08)] font-jakarta">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-[9.5px] font-medium text-[#7A7E78] leading-none">
@@ -115,7 +144,7 @@ const CartPage = () => {
           </div>
           <p className="text-[8.5px] text-[#7A7E78] text-center mt-1.5 truncate">
             Dhaka (৳80) &amp; Nationwide (৳120) courier options selected at
-            checkout
+            checkout • Instant OTP confirmation
           </p>
         </div>
       )}
